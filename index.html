@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Writing Checklist</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        blue: { 900: '#1e3a8a', 950: '#0f172a' },
+                        gold: { 300: '#fcd34d', 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' }
+                    },
+                    fontFamily: {
+                        cinzel: ['Cinzel', 'serif'],
+                        lato: ['Lato', 'sans-serif']
+                    },
+                    animation: {
+                        'pulse-gold': 'pulseGold 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        pulseGold: {
+                            '0%, 100%': { opacity: 1, boxShadow: '0 0 20px #fcd34d' },
+                            '50%': { opacity: .6, boxShadow: '0 0 5px #fcd34d' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+        .shake-anim { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+        
+        body { 
+            font-family: 'Lato', sans-serif; 
+            background: radial-gradient(circle at top center, #1e3a8a 0%, #0f172a 100%); 
+            color: white; 
+            min-height: 100vh; 
+            overflow-x: hidden; 
+        }
+        .font-cinzel { font-family: 'Cinzel', serif; }
+        .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .glass-gold { background: rgba(251, 191, 36, 0.05); backdrop-filter: blur(12px); border: 1px solid rgba(251, 191, 36, 0.3); }
+        .text-gold-gradient { background: linear-gradient(to right, #fcd34d, #fbbf24); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .bg-gold-gradient { background: linear-gradient(to right, #fcd34d, #fbbf24); }
+        
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); }
+        ::-webkit-scrollbar-thumb { background: #fbbf24; border-radius: 4px; }
+
+        .check-item { transition: all 0.3s ease; }
+        .check-item.completed { opacity: 0.6; }
+        .check-item.completed p { text-decoration: line-through; color: #9ca3af; }
+        .check-box { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        textarea { background: rgba(0,0,0,0.2); border: 1px solid rgba(251, 191, 36, 0.3); color: white; border-radius: 0.5rem; outline: none; transition: all 0.3s; resize: none; }
+        textarea:focus { border-color: #fcd34d; box-shadow: 0 0 15px rgba(251, 191, 36, 0.3); background: rgba(0,0,0,0.4); }
+
+        /* Toast */
+        #toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 1000; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+        .toast { padding: 12px 24px; border-radius: 8px; color: #0f172a; font-weight: bold; background: linear-gradient(to right, #fcd34d, #fbbf24); box-shadow: 0 4px 15px rgba(0,0,0,0.4); animation: slideIn 0.3s ease-out forwards; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    </style>
+</head>
+<body class="flex flex-col">
+
+    <header class="glass sticky top-0 z-40 p-4 border-b-2 border-gold-500/30 shadow-lg">
+        <div class="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <h1 class="text-2xl md:text-3xl font-cinzel text-gold-gradient font-bold drop-shadow-lg flex items-center gap-3">
+                <svg class="w-8 h-8 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                Editing Protocol
+            </h1>
+            
+            <div class="flex bg-black/40 p-1 rounded-lg border border-white/10" id="nav-tabs">
+                <button onclick="switchTab('checklist')" id="tab-checklist" class="px-6 py-2 rounded-md font-bold transition-all duration-300 bg-gold-gradient text-blue-950 shadow-md">Checklist</button>
+                <button onclick="switchTab('mistakes')" id="tab-mistakes" class="px-6 py-2 rounded-md font-bold text-gray-300 hover:text-white transition-all duration-300">Mistakes Log</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow w-full max-w-4xl mx-auto p-4 md:p-8 flex flex-col gap-8 relative">
+        
+        <!-- Checklist View -->
+        <div id="view-checklist" class="flex flex-col gap-8 w-full">
+            <!-- Progress Bar -->
+            <div class="glass p-6 rounded-2xl flex flex-col gap-3 sticky top-[88px] z-30 shadow-xl border border-gold-500/20">
+                <div class="flex justify-between items-center font-bold">
+                    <span class="text-gold-400 tracking-wider uppercase text-sm">Protocol Progress</span>
+                    <span id="progress-text" class="text-xl font-cinzel text-white drop-shadow">0%</span>
+                </div>
+                <div class="w-full bg-blue-950/80 h-3 rounded-full overflow-hidden border border-white/5 shadow-inner">
+                    <div id="progress-bar" class="bg-gold-gradient h-full w-0 transition-all duration-700 ease-out relative">
+                        <div class="absolute inset-0 bg-white/20 animate-pulse"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dynamic Checklist Container -->
+            <div id="checklist-container" class="flex flex-col gap-8 w-full">
+                <!-- Phases injected by JS -->
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex justify-between items-center mt-4 pb-10 border-t border-white/10 pt-6">
+                <button onclick="showResetModal()" class="px-6 py-2 rounded-lg text-red-400 hover:bg-red-500/10 border border-transparent hover:border-red-500/30 transition-all font-bold flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    Reset Protocol
+                </button>
+            </div>
+        </div>
+
+        <!-- Mistakes Log View -->
+        <div id="view-mistakes" class="hidden flex-col gap-6 w-full h-full min-h-[60vh]">
+            <div class="glass p-8 rounded-2xl flex flex-col gap-4 flex-grow border border-gold-500/20">
+                <h2 class="text-2xl font-cinzel text-gold-gradient mb-2 flex items-center gap-3">
+                    <svg class="w-6 h-6 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                    My Mistakes Log
+                </h2>
+                <p class="text-gray-300 mb-2">Document the errors you caught during the protocol. Building a database of your fossilized errors makes you an autonomous learner.</p>
+                
+                <textarea id="mistakes-textarea" class="flex-grow w-full p-6 text-lg leading-relaxed shadow-inner" placeholder="E.g., I forgot the 's' on my third-person verb in paragraph 2..."></textarea>
+                
+                <div class="flex justify-end gap-4 mt-4">
+                    <button onclick="saveMistakes()" class="px-8 py-3 bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold rounded-lg transition-all shadow-lg flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
+                        Save Progress
+                    </button>
+                    <button onclick="downloadMistakes()" class="px-8 py-3 bg-gold-gradient text-blue-950 font-bold rounded-lg hover:opacity-90 transition-all shadow-lg flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        Download .txt
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Reset Confirmation Modal -->
+    <div id="reset-modal" class="fixed inset-0 bg-blue-950/80 backdrop-blur-sm z-50 hidden flex justify-center items-center opacity-0 transition-opacity duration-300">
+        <div class="glass p-8 rounded-2xl max-w-md w-full mx-4 shadow-2xl border border-red-500/30 transform scale-95 transition-transform duration-300" id="reset-modal-content">
+            <div class="flex justify-center mb-4">
+                <div class="p-3 bg-red-500/20 rounded-full text-red-400">
+                    <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                </div>
+            </div>
+            <h3 class="text-2xl font-cinzel text-center text-white mb-2">Reset Progress?</h3>
+            <p class="text-gray-300 text-center mb-8">This will uncheck all boxes in your editing protocol. Your Mistakes Log will <strong>not</strong> be deleted. Are you sure?</p>
+            <div class="flex gap-4">
+                <button onclick="hideResetModal()" class="flex-1 py-3 glass hover:bg-white/10 rounded-lg font-bold transition-all">Cancel</button>
+                <button onclick="executeReset()" class="flex-1 py-3 bg-red-600 hover:bg-red-500 text-white font-bold rounded-lg shadow-lg transition-all">Yes, Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container"></div>
+
+    <script>
+        // Data Structure
+        const checklistData = [
+            {
+                title: "Phase 1: The Logic & Breath Pass",
+                subtitle: "Read for Meaning & Flow",
+                items: [
+                    { id: "p1_1", text: "I read my essay paragraph by paragraph, starting from the very end and working backward to the beginning." },
+                    { id: "p1_2", text: "I checked my introduction: Does it state exactly what I am going to talk about in this essay without any mystery?" },
+                    { id: "p1_3", text: "I highlighted the topic sentence in every single body paragraph." },
+                    { id: "p1_4", text: "I checked the supporting sentences: Do they actually prove my topic sentence, or did I wander off-topic?" },
+                    { id: "p1_5", text: "<strong>The Breath Test (Sentence Length):</strong> I looked for my longest sentences. If a sentence takes up more than two lines of handwriting, I found a conjunction (like <em>and</em> or <em>so</em>) or a comma, crossed it out, and forced a period to make two shorter, stronger sentences." }
+                ]
+            },
+            {
+                title: "Phase 2: The Grammar Hunt",
+                subtitle: "Read for Structure ONLY",
+                items: [
+                    { id: "p2_1", text: "I underlined every single verb. I checked the tense: If I changed from past to present, I verified I had a logical reason for doing it." },
+                    { 
+                        id: "p2_2", 
+                        text: "<strong>The 'One-S Balance Rule' (Subject-Verb Agreement):</strong> I looked at my subjects and verbs to make sure they balance.",
+                        subItems: [
+                            "<strong>Singular (3rd Person):</strong> Gets no 's', so the verb takes the 's' <em>(The student writes)</em>.",
+                            "<strong>Plural:</strong> Takes the 's', so the verb gets no 's' <em>(The students write)</em>.",
+                            "<strong>The 'I / You' Immunity:</strong> 'I' and 'You' are immune to this rule. They never take an 's' on the verb <em>(I write, You write)</em>."
+                        ]
+                    },
+                    { 
+                        id: "p2_3", 
+                        text: "<strong>The 'First Date' Rule (Articles):</strong> I circled every use of the word <em>the</em>. I asked myself: 'Has the reader met this noun yet?'",
+                        subItems: [
+                            "<strong>First Time:</strong> If this is the very first sentence where I am talking about this person or thing, I must use <em>a/an</em> because they are a stranger to the reader <em>(e.g., 'In the story, a boy faces a challenge...')</em>.",
+                            "<strong>Second Time:</strong> I only use <em>the</em> if the reader already knows exactly who or what I am talking about from a previous sentence <em>(e.g., '...The boy decides to...')</em>. If I am talking about things in general, I deleted <em>the</em> entirely."
+                        ]
+                    }
+                ]
+            },
+            {
+                title: "Phase 3: The Final Polish",
+                subtitle: "Read for Details ONLY",
+                items: [
+                    { id: "p3_1", text: "<strong>The Pen-Tip Test:</strong> I used my pen to point at every single word one by one. I silently mouthed the words to myself." },
+                    { id: "p3_2", text: "As I pointed, I checked the endings: Did I forget an <em>-ed</em> on a past tense verb? Did I forget an <em>-s</em> on a plural noun?" },
+                    { id: "p3_3", text: "<strong>The Survival Vocabulary Rule (Spelling):</strong> If I stopped because I was only 50% sure how to spell a complex word, I crossed it out completely. I replaced it with a simpler word I know how to spell with 100% certainty." },
+                    { id: "p3_4", text: "I ran a final check for capital letters and punctuation." }
+                ]
+            }
+        ];
+
+        let state = JSON.parse(localStorage.getItem('esl_checklist_state')) || {};
+        let totalItems = checklistData.reduce((acc, phase) => acc + phase.items.length, 0);
+
+        const AudioEngine = {
+            ctx: null,
+            init() {
+                if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                if (this.ctx.state === 'suspended') this.ctx.resume();
+            },
+            playTone(freq, type, duration) {
+                if (!this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                gain.gain.setValueAtTime(0.1, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + duration);
+                osc.connect(gain); gain.connect(this.ctx.destination);
+                osc.start(); osc.stop(this.ctx.currentTime + duration);
+            },
+            check() { this.init(); this.playTone(800, 'sine', 0.1); },
+            uncheck() { this.init(); this.playTone(400, 'sine', 0.1); },
+            error() { 
+                this.init(); 
+                this.playTone(200, 'square', 0.15); 
+                setTimeout(() => this.playTone(150, 'square', 0.2), 100); 
+            },
+            win() { 
+                this.init(); 
+                [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => { // C Major Chord Arpeggio
+                    setTimeout(() => this.playTone(f, 'sine', 0.3), i * 150);
+                });
+            }
+        };
+
+        function renderChecklist() {
+            const container = document.getElementById('checklist-container');
+            container.innerHTML = '';
+
+            let previousPhaseComplete = true; // Phase 1 always unlocked
+
+            checklistData.forEach((phase, index) => {
+                // Determine if this specific phase should be locked based on previous phase's completion
+                const isLocked = !previousPhaseComplete;
+                let currentPhaseComplete = true;
+
+                // Check if all items in THIS phase are completed (for passing state to the NEXT loop iteration)
+                phase.items.forEach(item => {
+                    if (!state[item.id]) currentPhaseComplete = false;
+                });
+
+                // Phase Card Structure
+                const phaseCard = document.createElement('div');
+                phaseCard.id = `phase-card-${index}`;
+                phaseCard.className = `glass rounded-2xl overflow-hidden shadow-lg transition-all duration-500 ${isLocked ? 'opacity-60 grayscale-[50%]' : ''}`;
+                
+                // Header
+                const phaseHeader = document.createElement('div');
+                phaseHeader.className = `p-6 border-b border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4 ${isLocked ? 'bg-black/40' : 'bg-blue-900/30'}`;
+                phaseHeader.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        ${isLocked ? '<div class="p-2 bg-red-900/40 rounded-lg border border-red-500/30 shadow-inner"><svg class="w-6 h-6 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg></div>' 
+                                   : '<div class="p-2 bg-gold-500/20 rounded-lg border border-gold-500/30 shadow-inner"><svg class="w-6 h-6 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg></div>'}
+                        <div>
+                            <h2 class="text-2xl font-cinzel ${isLocked ? 'text-gray-400' : 'text-gold-400'} drop-shadow transition-colors duration-500">${phase.title}</h2>
+                            <span class="text-gray-300 text-sm tracking-wide uppercase">${phase.subtitle}</span>
+                        </div>
+                    </div>
+                    ${isLocked ? '<span class="text-xs font-bold text-red-400 bg-red-900/30 px-4 py-1.5 rounded-full border border-red-500/30 uppercase tracking-widest shadow-inner">Locked</span>' : ''}
+                `;
+                phaseCard.appendChild(phaseHeader);
+
+                // Items List
+                const itemsList = document.createElement('div');
+                itemsList.className = 'p-6 flex flex-col gap-4';
+
+                phase.items.forEach(item => {
+                    const isChecked = !!state[item.id];
+                    const itemEl = document.createElement('div');
+                    itemEl.className = `check-item group flex gap-4 p-4 rounded-xl border border-transparent transition-all duration-300 ${isLocked ? 'cursor-not-allowed' : 'hover:bg-white/5 cursor-pointer'} ${isChecked ? 'completed bg-white/5 border-white/10' : ''}`;
+                    
+                    // Assign click behavior: toggle if unlocked, error buzz if locked
+                    if (!isLocked) {
+                        itemEl.onclick = () => toggleItem(item.id);
+                    } else {
+                        itemEl.onclick = () => triggerLockedError(index);
+                    }
+
+                    // Checkbox visual
+                    const boxEl = document.createElement('div');
+                    boxEl.className = `check-box flex-shrink-0 w-7 h-7 rounded-md border-2 ${isLocked ? 'border-gray-600 bg-black/20' : 'border-gold-500'} flex items-center justify-center mt-1 ${isChecked ? 'bg-gold-500 shadow-[0_0_10px_rgba(251,191,36,0.5)]' : (isLocked ? '' : 'group-hover:bg-gold-500/20')}`;
+                    boxEl.innerHTML = isChecked ? `<svg class="w-5 h-5 text-blue-950 font-bold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>` 
+                                                : (isLocked ? '<svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>' : '');
+
+                    // Text Content
+                    const textContainer = document.createElement('div');
+                    textContainer.className = `flex flex-col gap-3 w-full ${isLocked ? 'opacity-50' : ''}`;
+                    const textEl = document.createElement('p');
+                    textEl.className = 'text-lg leading-relaxed select-none';
+                    textEl.innerHTML = item.text;
+                    textContainer.appendChild(textEl);
+
+                    // Sub-items
+                    if (item.subItems) {
+                        const subList = document.createElement('div');
+                        subList.className = `glass-gold p-5 rounded-lg text-base text-gray-200 flex flex-col gap-3 transition-all duration-300 mt-2 border-l-4 border-l-gold-500 ${isChecked ? 'opacity-50' : 'opacity-100'} ${isLocked ? 'grayscale opacity-40 border-gray-600 bg-black/20' : ''}`;
+                        item.subItems.forEach(sub => {
+                            subList.innerHTML += `<div class="flex items-start gap-3"><span class="${isLocked ? 'text-gray-500' : 'text-gold-500'} mt-1">&bull;</span> <span class="leading-relaxed">${sub}</span></div>`;
+                        });
+                        subList.onclick = (e) => e.stopPropagation(); // prevent clicking child from toggling parent
+                        textContainer.appendChild(subList);
+                    }
+
+                    itemEl.appendChild(boxEl);
+                    itemEl.appendChild(textContainer);
+                    itemsList.appendChild(itemEl);
+                });
+
+                phaseCard.appendChild(itemsList);
+                container.appendChild(phaseCard);
+                
+                // Crucial logic: The lock status of the NEXT phase is determined by the completion of THIS phase
+                previousPhaseComplete = currentPhaseComplete;
+            });
+
+            updateProgress();
+        }
+
+        function triggerLockedError(phaseIndex) {
+            AudioEngine.error();
+            const card = document.getElementById(`phase-card-${phaseIndex}`);
+            card.classList.remove('shake-anim');
+            void card.offsetWidth; // Force DOM reflow to restart animation
+            card.classList.add('shake-anim');
+            showToast("Complete the previous phase first!", "error");
+        }
+
+        function toggleItem(id) {
+            if (state[id]) {
+                delete state[id];
+                AudioEngine.uncheck();
+            } else {
+                state[id] = true;
+                AudioEngine.check();
+            }
+            
+            localStorage.setItem('esl_checklist_state', JSON.stringify(state));
+            
+            // Re-render immediately enforces locking logic if they unchecked something in Phase 1
+            renderChecklist();
+            
+            // Win condition check
+            const checkedCount = Object.keys(state).length;
+            if (checkedCount === totalItems && !state._won) {
+                AudioEngine.win();
+                state._won = true;
+                localStorage.setItem('esl_checklist_state', JSON.stringify(state));
+                showToast("Protocol Complete! Masterful editing.", "success");
+            } else if (checkedCount < totalItems) {
+                state._won = false;
+            }
+        }
+
+        function updateProgress() {
+            // Count keys ignoring internal meta keys like _won
+            const checkedCount = Object.keys(state).filter(k => !k.startsWith('_')).length;
+            const percentage = Math.round((checkedCount / totalItems) * 100) || 0;
+            
+            document.getElementById('progress-bar').style.width = `${percentage}%`;
+            document.getElementById('progress-text').innerText = `${percentage}%`;
+            
+            const pBar = document.getElementById('progress-bar');
+            if (percentage === 100) {
+                pBar.classList.add('bg-green-500');
+                pBar.classList.remove('bg-gold-gradient');
+            } else {
+                pBar.classList.remove('bg-green-500');
+                pBar.classList.add('bg-gold-gradient');
+            }
+        }
+
+        // Tabs Logic
+        function switchTab(tabId) {
+            AudioEngine.init();
+            document.getElementById('view-checklist').classList.add('hidden');
+            document.getElementById('view-mistakes').classList.add('hidden');
+            
+            const btnChecklist = document.getElementById('tab-checklist');
+            const btnMistakes = document.getElementById('tab-mistakes');
+            
+            btnChecklist.className = "px-6 py-2 rounded-md font-bold text-gray-300 hover:text-white transition-all duration-300";
+            btnMistakes.className = "px-6 py-2 rounded-md font-bold text-gray-300 hover:text-white transition-all duration-300";
+
+            if (tabId === 'checklist') {
+                document.getElementById('view-checklist').classList.remove('hidden');
+                document.getElementById('view-checklist').classList.add('flex');
+                btnChecklist.className = "px-6 py-2 rounded-md font-bold transition-all duration-300 bg-gold-gradient text-blue-950 shadow-md";
+            } else {
+                document.getElementById('view-mistakes').classList.remove('hidden');
+                document.getElementById('view-mistakes').classList.add('flex');
+                btnMistakes.className = "px-6 py-2 rounded-md font-bold transition-all duration-300 bg-gold-gradient text-blue-950 shadow-md";
+            }
+        }
+
+        // Mistakes Log Logic
+        function loadMistakes() {
+            const log = localStorage.getItem('esl_mistakes_log') || '';
+            document.getElementById('mistakes-textarea').value = log;
+        }
+
+        function saveMistakes() {
+            AudioEngine.check();
+            const log = document.getElementById('mistakes-textarea').value;
+            localStorage.setItem('esl_mistakes_log', log);
+            showToast("Mistakes log saved successfully!", "success");
+        }
+
+        function downloadMistakes() {
+            saveMistakes(); // Auto-save before download
+            const text = document.getElementById('mistakes-textarea').value;
+            if(!text.trim()) {
+                showToast("Log is empty. Write something first!", "error");
+                AudioEngine.error();
+                return;
+            }
+
+            // Create date string
+            const dateStr = new Date().toISOString().split('T')[0];
+            const content = `MISTAKES LOG - EDITING PROTOCOL\nDate: ${dateStr}\n\n${text}\n\n---\nKeep tracking to stop fossilizing errors!`;
+
+            // Create Blob and trigger download
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `My_Editing_Mistakes_${dateStr}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Custom Modal Logic
+        function showResetModal() {
+            AudioEngine.init();
+            const modal = document.getElementById('reset-modal');
+            const content = document.getElementById('reset-modal-content');
+            modal.classList.remove('hidden');
+            // Trigger reflow
+            void modal.offsetWidth;
+            modal.classList.remove('opacity-0');
+            content.classList.remove('scale-95');
+        }
+
+        function hideResetModal() {
+            const modal = document.getElementById('reset-modal');
+            const content = document.getElementById('reset-modal-content');
+            modal.classList.add('opacity-0');
+            content.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300); // match duration
+        }
+
+        function executeReset() {
+            AudioEngine.uncheck();
+            state = {};
+            localStorage.setItem('esl_checklist_state', JSON.stringify(state));
+            renderChecklist();
+            hideResetModal();
+            showToast("Checklist reset successfully.");
+        }
+
+        // Toast utility
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            el.className = `toast`;
+            if (type === 'error') {
+                el.style.background = 'linear-gradient(to right, #ef4444, #dc2626)';
+                el.style.color = 'white';
+            }
+            el.innerText = msg;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateX(100%)';
+                el.style.transition = 'all 0.3s ease-in';
+                setTimeout(() => el.remove(), 300);
+            }, 3000);
+        }
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', () => {
+            renderChecklist();
+            loadMistakes();
+            document.body.addEventListener('click', () => AudioEngine.init(), {once: true});
+        });
+
+    </script>
+</body>
+</html>
